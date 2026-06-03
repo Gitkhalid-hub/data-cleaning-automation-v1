@@ -1,0 +1,217 @@
+PROJECT: Data Cleaning Automation V1
+
+V1 GOAL:
+Load messy CSV data, clean it, validate it, save cleaned CSV output, and print a cleaning summary.
+
+V1 SCOPE:
+- CSV files only
+- Remove extra whitespace
+- Normalize column names
+- Fill missing values
+- Remove duplicate rows
+- Validate cleaned data
+- Save cleaned output
+- Print summary
+
+AVOID IN V1:
+- pandas
+- Excel support
+- machine learning
+- dashboards
+- databases
+
+data_loader.py
+
+CLASS DataLoader:
+
+    METHOD load_csv(input_path):
+
+        IF input file does not exist:
+            raise missing file error
+
+        IF input file is empty:
+            raise empty file error
+
+        OPEN CSV file
+
+        READ CSV using DictReader
+
+        CONVERT rows into list of dictionaries
+
+        IF no rows were loaded:
+            raise empty data error
+
+        RETURN rows
+data_cleaner.py
+
+CLASS DataCleaner:
+
+    METHOD normalize_columns(rows):
+
+        CREATE cleaned_rows list
+
+        FOR each row in rows:
+
+            CREATE new_row dictionary
+
+            FOR each column_name, value in row:
+
+                CLEAN column_name:
+                    remove extra spaces
+                    convert to lowercase
+
+                STORE value under cleaned column name
+
+            ADD new_row to cleaned_rows
+
+        RETURN cleaned_rows
+data_cleaner.py continued
+
+    METHOD clean_whitespace(rows):
+
+        CREATE cleaned_rows list
+
+        FOR each row in rows:
+
+            CREATE cleaned_row dictionary
+
+            FOR each column, value in row:
+
+                IF value is text:
+                    remove leading and trailing spaces
+
+                STORE cleaned value
+
+            ADD cleaned_row to cleaned_rows
+
+        RETURN cleaned_rows
+data_cleaner.py continued
+
+    METHOD fill_missing_values(rows, replacement="N/A"):
+
+        SET missing_values_handled = 0
+
+        FOR each row in rows:
+
+            FOR each column, value in row:
+
+                IF value is empty:
+                    replace value with replacement
+                    increase missing_values_handled
+
+        RETURN rows, missing_values_handled
+data_cleaner.py continued
+
+    METHOD remove_duplicates(rows):
+
+        CREATE seen_rows as empty set
+
+        CREATE unique_rows as empty list
+
+        SET duplicates_removed = 0
+
+        FOR each row in rows:
+
+            CONVERT row into a hashable representation
+
+            IF row representation already exists in seen_rows:
+                increase duplicates_removed
+                SKIP row
+
+            ELSE:
+                ADD row representation to seen_rows
+                ADD row to unique_rows
+
+        RETURN unique_rows, duplicates_removed
+data_cleaner.py continued
+
+    METHOD clean(rows):
+
+        rows = normalize_columns(rows)
+
+        rows = clean_whitespace(rows)
+
+        rows, missing_values_handled = fill_missing_values(rows)
+
+        rows, duplicates_removed = remove_duplicates(rows)
+
+        CREATE cleaning_summary:
+            missing_values_handled
+            duplicates_removed
+
+        RETURN rows, cleaning_summary
+data_validator.py
+
+CLASS DataValidator:
+
+    METHOD validate(rows):
+
+        IF rows is empty:
+            raise validation error
+
+        GET column names from first row
+
+        IF no columns exist:
+            raise validation error
+
+        FOR each row in rows:
+
+            IF row does not have same columns as first row:
+                raise inconsistent row error
+
+        RETURN True
+data_storage.py
+
+CLASS DataStorage:
+
+    METHOD save_csv(output_path, rows):
+
+        IF rows is empty:
+            raise save error
+
+        CREATE output folder if it does not exist
+
+        GET column names from first row
+
+        OPEN output CSV file
+
+        WRITE header
+
+        WRITE rows
+
+        RETURN output_path
+main.py
+
+SET input_path = raw_data/messy_data.csv
+SET output_path = clean_data/cleaned_data.csv
+
+CREATE data_loader
+CREATE data_cleaner
+CREATE data_validator
+CREATE data_storage
+
+TRY:
+    raw_rows = data_loader.load_csv(input_path)
+
+    total_rows_before = length of raw_rows
+
+    cleaned_rows, cleaning_summary = data_cleaner.clean(raw_rows)
+
+    data_validator.validate(cleaned_rows)
+
+    saved_path = data_storage.save_csv(output_path, cleaned_rows)
+
+    total_rows_after = length of cleaned_rows
+
+    PRINT success message
+
+    PRINT summary:
+        total rows before cleaning
+        total rows after cleaning
+        duplicates removed
+        missing values handled
+        output path
+
+EXCEPT error:
+    PRINT failure message
+    PRINT error
